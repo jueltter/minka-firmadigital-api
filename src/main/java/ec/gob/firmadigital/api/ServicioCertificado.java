@@ -59,11 +59,18 @@ public class ServicioCertificado {
     @Path("/fechaRevocado/{serial}")
     @Produces(MediaType.TEXT_PLAIN)
     public String validarFechaRevocado(@PathParam("serial") BigInteger serial) {
-        Client client = ClientBuilder.newClient();
-        WebTarget target = client.target(REST_SERVICE_URL + "/fechaRevocado").path("{serial}").resolveTemplate("serial",
-                serial);
-        Invocation.Builder builder = target.request();
-        Invocation invocation = builder.buildGet();
-        return invocation.invoke(String.class);
+        Client client = null; // Inicializa el cliente fuera del bloque try
+        try {
+            client = ClientBuilder.newClient();
+            WebTarget target = client.target(REST_SERVICE_URL + "/fechaRevocado").path("{serial}").resolveTemplate("serial",
+                    serial);
+            Invocation.Builder builder = target.request();
+            Invocation invocation = builder.buildGet();
+            return invocation.invoke(String.class);
+        } finally {
+            if (client != null) {
+                client.close(); // Cierra el cliente en el bloque finally
+            }
+        }
     }
 }

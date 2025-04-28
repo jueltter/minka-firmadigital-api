@@ -74,16 +74,23 @@ public class ServicioAppFirmarDocumentoTransversal extends RequestSizeFilter {
     }
 
     private String firmarTransversal(String jwt, String pkcs12, String password, String json, String base64) throws NotFoundException {
-        Client client = ClientBuilder.newClient();
-        WebTarget target = client.target(REST_SERVICE_URL);
-        Invocation.Builder builder = target.request();
-        Form form = new Form();
-        form.param("jwt", jwt);
-        form.param("pkcs12", pkcs12);
-        form.param("password", password);
-        form.param("json", json);
-        form.param("base64", base64);
-        Invocation invocation = builder.buildPost(Entity.form(form));
-        return invocation.invoke(String.class);
+        Client client = null; // Inicializa el cliente fuera del bloque try
+        try {
+            client = ClientBuilder.newClient();
+            WebTarget target = client.target(REST_SERVICE_URL);
+            Invocation.Builder builder = target.request();
+            Form form = new Form();
+            form.param("jwt", jwt);
+            form.param("pkcs12", pkcs12);
+            form.param("password", password);
+            form.param("json", json);
+            form.param("base64", base64);
+            Invocation invocation = builder.buildPost(Entity.form(form));
+            return invocation.invoke(String.class);
+        } finally {
+            if (client != null) {
+                client.close(); // Cierra el cliente en el bloque finally
+            }
+        }
     }
 }

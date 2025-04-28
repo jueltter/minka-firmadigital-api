@@ -61,10 +61,17 @@ public class ServicioApiUrl {
     }
 
     private String buscarUrl(String base64) throws NotFoundException {
-        Client client = ClientBuilder.newClient();
-        WebTarget target = client.target(REST_SERVICE_URL).path("{base64}").resolveTemplate("base64", base64);
-        Invocation.Builder builder = target.request();
-        Invocation invocation = builder.buildGet();
-        return invocation.invoke(String.class);
+        Client client = null; // Inicializa el cliente fuera del bloque try
+        try {
+            client = ClientBuilder.newClient();
+            WebTarget target = client.target(REST_SERVICE_URL).path("{base64}").resolveTemplate("base64", base64);
+            Invocation.Builder builder = target.request();
+            Invocation invocation = builder.buildGet();
+            return invocation.invoke(String.class);
+        } finally {
+            if (client != null) {
+                client.close(); // Cierra el cliente en el bloque finally
+            }
+        }
     }
 }
