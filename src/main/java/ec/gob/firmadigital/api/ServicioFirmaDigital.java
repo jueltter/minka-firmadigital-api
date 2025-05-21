@@ -66,29 +66,36 @@ public class ServicioFirmaDigital {
     @Path("{token}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response obtenerDocumentos(@PathParam("token") String token) {
-        Client client = ClientBuilder.newClient();
-        WebTarget target = client.target(REST_SERVICE_URL).path("{token}").resolveTemplate("token", token);
-        Builder builder = target.request(MediaType.APPLICATION_JSON);
-        Invocation invocation = builder.buildGet();
+        Client client = null; // Inicializa el cliente fuera del bloque try
         try {
-            Response response = invocation.invoke();
-            int statusCode = response.getStatus();
-            String jsonResponse = response.readEntity(String.class);
-            if (statusCode == 200) {
-                return Response.ok(jsonResponse).header("Content-Length", jsonResponse.length()).build();
-            } else {
-                return Response.status(Status.NOT_ACCEPTABLE).type(MediaType.TEXT_PLAIN).entity(jsonResponse).build();
+            client = ClientBuilder.newClient();
+            WebTarget target = client.target(REST_SERVICE_URL).path("{token}").resolveTemplate("token", token);
+            Builder builder = target.request(MediaType.APPLICATION_JSON);
+            Invocation invocation = builder.buildGet();
+            try {
+                Response response = invocation.invoke();
+                int statusCode = response.getStatus();
+                String jsonResponse = response.readEntity(String.class);
+                if (statusCode == 200) {
+                    return Response.ok(jsonResponse).header("Content-Length", jsonResponse.length()).build();
+                } else {
+                    return Response.status(Status.NOT_ACCEPTABLE).type(MediaType.TEXT_PLAIN).entity(jsonResponse).build();
+                }
+            } catch (WebApplicationException e) {
+                String mensaje;
+                if (e.getResponse().hasEntity()) {
+                    mensaje = e.getResponse().readEntity(String.class);
+                } else {
+                    mensaje = e.toString();
+                }
+                return Response.status(Status.INTERNAL_SERVER_ERROR).type(MediaType.TEXT_PLAIN).entity(
+                        "Error al invocar servicio de obtencion de documentos en firmadigital-servicio: " + mensaje)
+                        .build();
             }
-        } catch (WebApplicationException e) {
-            String mensaje;
-            if (e.getResponse().hasEntity()) {
-                mensaje = e.getResponse().readEntity(String.class);
-            } else {
-                mensaje = e.toString();
+        } finally {
+            if (client != null) {
+                client.close(); // Cierra el cliente en el bloque finally
             }
-            return Response.status(Status.INTERNAL_SERVER_ERROR).type(MediaType.TEXT_PLAIN).entity(
-                    "Error al invocar servicio de obtencion de documentos en firmadigital-servicio: " + mensaje)
-                    .build();
         }
     }
 
