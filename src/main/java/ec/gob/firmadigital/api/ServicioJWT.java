@@ -68,19 +68,13 @@ public class ServicioJWT {
     }
 
     private String getJWT(String apiKey, String base64) throws NotFoundException {
-        Client client = null; // Inicializa el cliente fuera del bloque try
-        try {
-            client = ClientBuilder.newClient();
+        try (Client client = ClientBuilder.newClient()) {
             WebTarget target = client.target(REST_SERVICE_URL);
             Invocation.Builder builder = target.request().header(API_KEY_HEADER_PARAMETER, apiKey);
             Form form = new Form();
             form.param("base64", base64);
             Invocation invocation = builder.buildPost(Entity.form(form));
             return invocation.invoke(String.class);
-        } finally {
-            if (client != null) {
-                client.close(); // Cierra el cliente en el bloque finally
-            }
         }
     }
 }

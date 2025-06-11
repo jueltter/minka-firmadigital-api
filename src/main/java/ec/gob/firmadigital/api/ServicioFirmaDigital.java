@@ -66,9 +66,7 @@ public class ServicioFirmaDigital {
     @Path("{token}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response obtenerDocumentos(@PathParam("token") String token) {
-        Client client = null; // Inicializa el cliente fuera del bloque try
-        try {
-            client = ClientBuilder.newClient();
+        try (Client client = ClientBuilder.newClient()) {
             WebTarget target = client.target(REST_SERVICE_URL).path("{token}").resolveTemplate("token", token);
             Builder builder = target.request(MediaType.APPLICATION_JSON);
             Invocation invocation = builder.buildGet();
@@ -92,10 +90,6 @@ public class ServicioFirmaDigital {
                         "Error al invocar servicio de obtencion de documentos en firmadigital-servicio: " + mensaje)
                         .build();
             }
-        } finally {
-            if (client != null) {
-                client.close(); // Cierra el cliente en el bloque finally
-            }
         }
     }
 
@@ -118,9 +112,7 @@ public class ServicioFirmaDigital {
             return Response.status(Status.BAD_REQUEST).entity("Se debe incluir base64").build();
         }
 
-        Client client = null; // Inicializa el cliente fuera del bloque try
-        try {
-            client = ClientBuilder.newClient();
+        try (Client client = ClientBuilder.newClient()) {
             WebTarget target = client.target(REST_SERVICE_URL).path("{token}").resolveTemplate("token", token);
             Builder builder = target.request();
             Form form = new Form();
@@ -146,10 +138,6 @@ public class ServicioFirmaDigital {
                 return Response.status(Status.INTERNAL_SERVER_ERROR).type(MediaType.TEXT_PLAIN).entity(
                         "Error al invocar servicio de obtencion de documentos en firmadigital-servicio: " + mensaje)
                         .build();
-            }
-        } finally {
-            if (client != null) {
-                client.close(); // Cierra el cliente en el bloque finally
             }
         }
     }
