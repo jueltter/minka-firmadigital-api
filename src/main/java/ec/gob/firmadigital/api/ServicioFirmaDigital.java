@@ -75,7 +75,7 @@ public class ServicioFirmaDigital {
                 int statusCode = response.getStatus();
                 String jsonResponse = response.readEntity(String.class);
                 if (statusCode == 200) {
-                    return Response.ok(jsonResponse).header("Content-Length", jsonResponse.length()).build();
+                    return Response.ok(jsonResponse).build();
                 } else {
                     return Response.status(Status.NOT_ACCEPTABLE).type(MediaType.TEXT_PLAIN).entity(jsonResponse).build();
                 }
@@ -124,7 +124,7 @@ public class ServicioFirmaDigital {
                 int statusCode = response.getStatus();
                 String jsonResponse = response.readEntity(String.class);
                 if (statusCode == 200) {
-                    return Response.ok(jsonResponse).header("Content-Length", jsonResponse.length()).build();
+                    return Response.ok(jsonResponse).build();
                 } else {
                     return Response.status(Status.NOT_ACCEPTABLE).type(MediaType.TEXT_PLAIN).entity(jsonResponse).build();
                 }

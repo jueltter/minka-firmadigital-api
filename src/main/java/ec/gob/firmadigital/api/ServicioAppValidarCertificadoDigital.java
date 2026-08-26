@@ -63,12 +63,15 @@ public class ServicioAppValidarCertificadoDigital extends RequestSizeFilter {
             return e.getMessage();
         } catch (WebApplicationException e) {
             String mensaje;
-            System.out.println("WebApplicationException: " + e.getMessage());
             if (e.getResponse().hasEntity()) {
                 mensaje = e.getResponse().readEntity(String.class);
             } else {
                 mensaje = e.toString();
             }
+            // Registrar también el cuerpo de la respuesta del servicio interno:
+            // el 500 se origina aguas abajo (firmadigital-servicio) y el detalle
+            // de la causa viene en ese cuerpo, no en e.getMessage()
+            System.out.println("Error del servicio interno: " + e.getMessage() + " | respuesta: " + mensaje);
             return mensaje;
         }
     }
