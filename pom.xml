@@ -4,7 +4,7 @@
 
     <groupId>ec.gob.firmadigital</groupId>
     <artifactId>api</artifactId>
-    <version>5.1.0</version>
+    <version>5.2.0</version>
     <packaging>war</packaging>
 
     <name>firmadigital-api</name>
@@ -107,11 +107,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.14.1</version>
-                <configuration>
-                    <compilerArgs>
-                        <arg>--enable-preview</arg>
-                    </compilerArgs>
-                </configuration>
             </plugin>
         </plugins>
     </build>
